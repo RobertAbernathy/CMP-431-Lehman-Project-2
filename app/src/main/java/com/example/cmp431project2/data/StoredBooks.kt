@@ -11,3 +11,4 @@ data class Book(
     val author: String,
     val finishedReading: Boolean = false
 )
+

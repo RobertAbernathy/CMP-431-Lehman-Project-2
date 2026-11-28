@@ -6,7 +6,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Path
-import retrofit2.http.Query
+//import retrofit2.http.Query
 import kotlinx.serialization.json.Json
 val configuredJson = Json {
     ignoreUnknownKeys = true
@@ -53,4 +53,8 @@ data class OuterItem(
     val docs: List<InnerItem>
 )
 
-
+sealed interface NetworkUiState {
+    object Loading : NetworkUiState
+    data class Success(val data: OuterItem) : NetworkUiState
+    data class Error(val message: String) : NetworkUiState
+}
