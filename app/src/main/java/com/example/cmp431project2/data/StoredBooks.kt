@@ -9,6 +9,5 @@ data class Book(
     val title: String,
     @ColumnInfo(name = "author_name")
     val author: String,
-    @Ignore
     val finishedReading: Boolean = false
 )
