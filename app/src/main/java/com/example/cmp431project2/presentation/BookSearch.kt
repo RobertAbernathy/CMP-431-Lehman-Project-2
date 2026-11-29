@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.ui.Alignment
@@ -40,9 +41,13 @@ import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import com.example.cmp431project2.R
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookSearchScreen(viewModel: ItemViewModel){
     val uiState by viewModel.uiState.collectAsState()
@@ -50,268 +55,323 @@ fun BookSearchScreen(viewModel: ItemViewModel){
     var textInput by remember { mutableStateOf("") }
     var isMainScreen by rememberSaveable { mutableStateOf(true) }
 
-    if(isMainScreen)
-        Column(
-            modifier = Modifier.padding(16.dp).fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            TextField(value = textInput, onValueChange = { textInput = it })
-            Button(onClick = {
-                if (textInput.isNotBlank()) {
-                    if (textInput != "") {
-                        viewModel.loadSearch(textInput)
-                        textInput = ""
-                    }
-                }
-            }) {
-                Text("Search")
-            }
-            Card(
-
-            ) {
-                when (val state = uiState) {
-                    is NetworkUiState.Idle -> {
-                        Text(
-                            textAlign = TextAlign.Center,
-                            text = "Please input a search query\n" +
-                                    "and press the Search button."
+    if(isMainScreen) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text("Search Screen",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
                         )
+                    },
+                    navigationIcon={
+                        FilledIconButton(
+                            modifier = Modifier.size(100.dp)
+                                .padding(8.dp),
+                            onClick = {
+                                isMainScreen=false
+                            })
+                        {
+                            Text("Library")
+                        }
                     }
-
-                    is NetworkUiState.Loading -> {
-                        CircularProgressIndicator()
+                )
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier.padding(innerPadding).padding(16.dp)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TextField(value = textInput, onValueChange = { textInput = it })
+                Button(onClick = {
+                    if (textInput.isNotBlank()) {
+                        if (textInput != "") {
+                            viewModel.loadSearch(textInput)
+                            textInput = ""
+                        }
                     }
+                }) {
+                    Text("Search")
+                }
+                Card(
 
-                    is NetworkUiState.Error -> {
-                        Text(text = state.message, color = MaterialTheme.colorScheme.error)
-                    }
-
-                    is NetworkUiState.Success -> {
-                        val docs by state.holdDocs.collectAsStateWithLifecycle()
-                        if (docs.isEmpty()) {
+                ) {
+                    when (val state = uiState) {
+                        is NetworkUiState.Idle -> {
                             Text(
-                                "Nothing came up, sorry.",
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
+                                text = "Please input a search query\n" +
+                                        "and press the Search button."
                             )
-                        } else {
+                        }
 
-                            LazyColumn(
-                                state = rememberLazyListState(),
-                                modifier = Modifier.fillMaxSize(),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                horizontalAlignment = Alignment
-                                    .CenterHorizontally
-                            )
-                            {
-                                items(
-                                    items = docs,
-                                    key = { it.key }
-                                ) {
-                                    Card(
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = Color.LightGray,
-                                        )
+                        is NetworkUiState.Loading -> {
+                            CircularProgressIndicator()
+                        }
+
+                        is NetworkUiState.Error -> {
+                            Text(text = state.message, color = MaterialTheme.colorScheme.error)
+                        }
+
+                        is NetworkUiState.Success -> {
+                            val docs by state.holdDocs.collectAsStateWithLifecycle()
+                            if (docs.isEmpty()) {
+                                Text(
+                                    "Nothing came up, sorry.",
+                                    textAlign = TextAlign.Center
+                                )
+                            } else {
+
+                                LazyColumn(
+                                    state = rememberLazyListState(),
+                                    modifier = Modifier.fillMaxSize(),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    horizontalAlignment = Alignment
+                                        .CenterHorizontally
+                                )
+                                {
+                                    items(
+                                        items = docs,
+                                        key = { it.key }
                                     ) {
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth()
-
+                                        Card(
+                                            colors = CardDefaults.cardColors(
+                                                containerColor = Color.LightGray,
+                                            )
                                         ) {
-                                            Card(
-                                                colors = CardDefaults.cardColors(
-                                                    containerColor = Color.Cyan,
-                                                ),
-                                                modifier = Modifier
-                                                    .padding(4.dp)
-                                                    .fillMaxWidth()
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth()
 
                                             ) {
-                                                Text(
-                                                    it.title,
-                                                    textAlign = TextAlign.Center
-                                                )
-                                            }
-                                            Card(
-                                                colors = CardDefaults.cardColors(
-                                                    containerColor = Color.Cyan,
-                                                ),
-                                                modifier = Modifier
-                                                    .padding(4.dp)
-                                                    .fillMaxWidth()
-                                            ) {
-                                                Text(
-                                                    it.author[0],
-                                                    textAlign = TextAlign.Center
-                                                )
-                                            }
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceEvenly,
-                                                verticalAlignment = Alignment
-                                                    .CenterVertically
-                                            ) {
+                                                Card(
+                                                    colors = CardDefaults.cardColors(
+                                                        containerColor = Color.Cyan,
+                                                    ),
+                                                    modifier = Modifier
+                                                        .padding(4.dp)
+                                                        .fillMaxWidth()
 
-                                                if (it.coverEditionKey != "ERROR") {
-                                                    AsyncImage(
-                                                        model = "https://covers.openlibrary.org/b/olid/"
-                                                                + it.coverEditionKey + "-M.jpg",
-                                                        contentDescription = "Cover of the book",
-                                                        modifier = Modifier.height(200.dp),
-                                                        placeholder =
-                                                            painterResource(
-                                                                R.drawable
-                                                                    .loading_spinner
-                                                            ),
-                                                        error =
-                                                            painterResource(
-                                                                R.drawable
-                                                                    .fallback_error_image
+                                                ) {
+                                                    Text(
+                                                        it.title,
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                }
+                                                Card(
+                                                    colors = CardDefaults.cardColors(
+                                                        containerColor = Color.Cyan,
+                                                    ),
+                                                    modifier = Modifier
+                                                        .padding(4.dp)
+                                                        .fillMaxWidth()
+                                                ) {
+                                                    Text(
+                                                        it.author[0],
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                }
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                                    verticalAlignment = Alignment
+                                                        .CenterVertically
+                                                ) {
+
+                                                    if (it.coverEditionKey != "ERROR") {
+                                                        AsyncImage(
+                                                            model = "https://covers.openlibrary" +
+                                                                    ".org/b/olid/"
+                                                                    + it.coverEditionKey
+                                                                    + "-M.jpg",
+                                                            contentDescription = "Cover of" +
+                                                                    " the book",
+                                                            modifier = Modifier.height(200.dp),
+                                                            placeholder =
+                                                                painterResource(
+                                                                    R.drawable
+                                                                        .loading_spinner
+                                                                ),
+                                                            error =
+                                                                painterResource(
+                                                                    R.drawable
+                                                                        .fallback_error_image
+                                                                )
+                                                        )
+                                                    }
+                                                    if (!it.isAdded) {
+                                                        FilledIconButton(
+                                                            modifier = Modifier
+                                                                .padding(8.dp).width(110.dp)
+                                                                .height(110.dp),
+                                                            onClick = {
+                                                                viewModel.addBook(it)
+                                                                state.setAdded(it.key)
+                                                            }
+                                                        )
+                                                        {
+                                                            Text(
+                                                                "Add to library",
+                                                                textAlign = TextAlign.Center
                                                             )
-                                                    )
-                                                }
-                                                if (!it.isAdded) {
-                                                    FilledIconButton(
-                                                        modifier = Modifier
-                                                            .padding(8.dp).width(110.dp)
-                                                            .height(110.dp),
-                                                        onClick = {
-                                                            viewModel.addBook(it)
-                                                            state.setAdded(it.key)
-                                                            isMainScreen=false
                                                         }
-                                                    )
-                                                    {
-                                                        Text(
-                                                            "Add to library",
-                                                            textAlign = TextAlign.Center
-                                                        )
+                                                    } else {
+                                                        Card(
+                                                            modifier = Modifier
+                                                                .padding(8.dp).width(110.dp)
+                                                                .height(110.dp)
+                                                        ) {
+                                                            Text(
+                                                                "In your library",
+                                                                modifier = Modifier.fillMaxSize()
+                                                                    .wrapContentHeight(),
+                                                                textAlign = TextAlign.Center
+                                                            )
+                                                        }
                                                     }
-                                                } else {
-                                                    Card(
-                                                        modifier = Modifier
-                                                            .padding(8.dp).width(110.dp)
-                                                            .height(110.dp)
-                                                    ) {
-                                                        Text(
-                                                            "In your library",
-                                                            modifier = Modifier.fillMaxSize()
-                                                                .wrapContentHeight(),
-                                                            textAlign = TextAlign.Center
-                                                        )
-                                                    }
+
+
                                                 }
-
-
                                             }
                                         }
                                     }
                                 }
                             }
-                        }
 
+                        }
                     }
                 }
             }
         }
+    }
 
 
     else {
-        if(dataState.isEmpty()) {
-            Card(
-                modifier = Modifier
-                    .padding(8.dp).width(110.dp)
-                    .height(110.dp)
-            ) {
-                Text(
-                    "In your library",
-                    modifier = Modifier.fillMaxSize()
-                        .wrapContentHeight(),
-                    textAlign = TextAlign.Center
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text("Library Screen",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
+                        )
+                    },
+                    navigationIcon={
+                        FilledIconButton(
+                            modifier = Modifier.size(100.dp)
+                                .padding(8.dp),
+                            onClick = {
+                                isMainScreen=true
+                            })
+                        {
+                            Text("Search\nScreen")
+                        }
+                    }
                 )
             }
-        }
-        else {
-            LazyColumn(
-                state = rememberLazyListState(),
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment
-                    .CenterHorizontally
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier.padding(innerPadding)
             )
             {
-                items(
-                    items = dataState,
-                    key = { it.key }
-                ) {
-
+                if (dataState.isEmpty()) {
                     Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.LightGray,
-                        )
+                        modifier = Modifier
+                            .padding(8.dp).fillMaxWidth()
+                            .height(110.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth()
+                        Text(
+                            "Your Library is Empty",
+                            modifier = Modifier.fillMaxSize()
+                                .wrapContentHeight(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+                LazyColumn(
+                    state = rememberLazyListState(),
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment
+                        .CenterHorizontally
+                )
+                {
+                    items(
+                        items = dataState,
+                        key = { it.key }
+                    ) {
 
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.LightGray,
+                            )
                         ) {
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = Color.Cyan,
-                                ),
-                                modifier = Modifier
-                                    .padding(4.dp)
-                                    .fillMaxWidth()
+                            Column(
+                                modifier = Modifier.fillMaxWidth()
 
                             ) {
-                                Text(
-                                    it.title,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = Color.Cyan,
-                                ),
-                                modifier = Modifier
-                                    .padding(4.dp)
-                                    .fillMaxWidth()
-                            ) {
-                                Text(
-                                    it.author,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly,
-                                verticalAlignment = Alignment
-                                    .CenterVertically
-                            ) {
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = Color.Cyan,
+                                    ),
+                                    modifier = Modifier
+                                        .padding(4.dp)
+                                        .fillMaxWidth()
 
-                                if (it.coverEditionKey != "ERROR") {
-                                    AsyncImage(
-                                        model = "https://covers.openlibrary.org/b/olid/"
-                                                + it.coverEditionKey + "-M.jpg",
-                                        contentDescription = "Cover of the book",
-                                        modifier = Modifier.height(200.dp),
-                                        placeholder =
-                                            painterResource(
-                                                R.drawable
-                                                    .loading_spinner
-                                            ),
-                                        error =
-                                            painterResource(
-                                                R.drawable
-                                                    .fallback_error_image
-                                            )
+                                ) {
+                                    Text(
+                                        it.title,
+                                        textAlign = TextAlign.Center
                                     )
                                 }
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = Color.Cyan,
+                                    ),
+                                    modifier = Modifier
+                                        .padding(4.dp)
+                                        .fillMaxWidth()
+                                ) {
+                                    Text(
+                                        it.author,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    verticalAlignment = Alignment
+                                        .CenterVertically
+                                ) {
+
+                                    if (it.coverEditionKey != "ERROR") {
+                                        AsyncImage(
+                                            model = "https://covers.openlibrary.org/b/olid/"
+                                                    + it.coverEditionKey + "-M.jpg",
+                                            contentDescription = "Cover of the book",
+                                            modifier = Modifier.height(200.dp),
+                                            placeholder =
+                                                painterResource(
+                                                    R.drawable
+                                                        .loading_spinner
+                                                ),
+                                            error =
+                                                painterResource(
+                                                    R.drawable
+                                                        .fallback_error_image
+                                                )
+                                        )
+                                    }
 
 
+                                }
                             }
                         }
+
                     }
 
                 }
-
             }
         }
 
