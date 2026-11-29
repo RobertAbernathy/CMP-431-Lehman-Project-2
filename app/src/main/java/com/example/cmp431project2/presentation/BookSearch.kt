@@ -39,6 +39,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import com.example.cmp431project2.R
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun BookSearchScreen(viewModel: ItemViewModel){
@@ -80,7 +82,8 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                 }
 
                 is NetworkUiState.Success -> {
-                    if (state.data.docs.isEmpty()) {
+                    val docs by state.holdDocs.collectAsStateWithLifecycle()
+                    if (docs.isEmpty()) {
                         Text(
                             "Nothing came up, sorry.",
                             textAlign = TextAlign.Center
@@ -96,7 +99,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                         )
                         {
                             items(
-                                state.data.docs,
+                                items= docs,
                                 key = { it.key }
                             ) {
                                 Card(
@@ -156,19 +159,35 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                                             .fallback_error_image)
                                                 )
                                             }
-                                            FilledIconButton(
-                                                modifier = Modifier
-                                                    .padding(8.dp).width(110.dp)
-                                                    .height(110.dp),
-                                                onClick = {
-                                                    println("temp")
-                                                } //TODO
-                                            )
-                                            {
-                                                Text(
-                                                    "Add to your\npersonal library",
-                                                    textAlign = TextAlign.Center
+                                            if(!it.isAdded) {
+                                                FilledIconButton(
+                                                    modifier = Modifier
+                                                        .padding(8.dp).width(110.dp)
+                                                        .height(110.dp),
+                                                    onClick = {
+                                                        state.setAdded(it.key)
+                                                    }
                                                 )
+                                                {
+                                                    Text(
+                                                        "Add to your\npersonal library",
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                }
+                                            }
+                                            else{
+                                                Card(
+                                                    modifier = Modifier
+                                                        .padding(8.dp).width(110.dp)
+                                                        .height(110.dp)
+                                                ) {
+                                                    Text(
+                                                        "In your library",
+                                                        modifier = Modifier.fillMaxSize()
+                                                            .wrapContentHeight(),
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                }
                                             }
 
 
