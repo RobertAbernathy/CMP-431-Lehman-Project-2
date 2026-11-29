@@ -94,7 +94,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                             state = rememberLazyListState(),
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
-                            horizontalAlignment = androidx.compose.ui.Alignment
+                            horizontalAlignment = Alignment
                                 .CenterHorizontally
                         )
                         {
@@ -141,7 +141,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceEvenly,
-                                            verticalAlignment = androidx.compose.ui.Alignment
+                                            verticalAlignment = Alignment
                                                 .CenterVertically
                                         ) {
 
@@ -165,12 +165,15 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                                         .padding(8.dp).width(110.dp)
                                                         .height(110.dp),
                                                     onClick = {
+                                                        /*viewModel.addBook(
+                                                            it
+                                                        )*/
                                                         state.setAdded(it.key)
                                                     }
                                                 )
                                                 {
                                                     Text(
-                                                        "Add to your\npersonal library",
+                                                        "Add to library",
                                                         textAlign = TextAlign.Center
                                                     )
                                                 }
