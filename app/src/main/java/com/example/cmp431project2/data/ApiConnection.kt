@@ -60,6 +60,7 @@ data class OuterItem(
 )
 
 sealed interface NetworkUiState {
+    object Idle : NetworkUiState
     object Loading : NetworkUiState
     data class Success(val data: OuterItem) : NetworkUiState
     data class Error(val message: String) : NetworkUiState

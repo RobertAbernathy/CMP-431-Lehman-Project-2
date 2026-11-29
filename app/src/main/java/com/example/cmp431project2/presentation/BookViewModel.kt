@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 class ItemViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow<NetworkUiState>(NetworkUiState.Loading)
+    private val _uiState = MutableStateFlow<NetworkUiState>(NetworkUiState.Idle)
     val uiState: StateFlow<NetworkUiState> = _uiState
 
     fun loadSearch(input: String) {

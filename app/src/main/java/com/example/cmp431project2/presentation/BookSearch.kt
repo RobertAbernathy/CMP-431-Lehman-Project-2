@@ -9,9 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.text.style.TextAlign
-import android.text.Layout.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
@@ -41,7 +44,10 @@ import com.example.cmp431project2.R
 fun BookSearchScreen(viewModel: ItemViewModel){
     val uiState by viewModel.uiState.collectAsState()
     var textInput by remember { mutableStateOf("") }
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         TextField(value = textInput, onValueChange = { textInput = it })
         Button(onClick = {
             if (textInput.isNotBlank()) {
@@ -53,8 +59,18 @@ fun BookSearchScreen(viewModel: ItemViewModel){
         }) {
             Text("Search")
         }
-        Card {
+        Card(
+
+        ) {
             when (val state = uiState) {
+                is NetworkUiState.Idle -> {
+                    Text(
+                        textAlign = TextAlign.Center,
+                        text="Please input a search query\n" +
+                            "and press the Search button."
+                    )
+                }
+
                 is NetworkUiState.Loading -> {
                     CircularProgressIndicator()
                 }
@@ -75,7 +91,8 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                             state = rememberLazyListState(),
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
-                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                            horizontalAlignment = androidx.compose.ui.Alignment
+                                .CenterHorizontally
                         )
                         {
                             items(
@@ -95,30 +112,66 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                             colors = CardDefaults.cardColors(
                                                 containerColor = Color.Cyan,
                                             ),
-                                            modifier = Modifier.padding(4.dp).fillMaxWidth()
+                                            modifier = Modifier
+                                                .padding(4.dp)
+                                                .fillMaxWidth()
 
                                         ) {
-                                            Text(it.title)
+                                            Text(
+                                                it.title,
+                                                textAlign = TextAlign.Center
+                                            )
                                         }
                                         Card(
                                             colors = CardDefaults.cardColors(
                                                 containerColor = Color.Cyan,
                                             ),
-                                            modifier = Modifier.padding(4.dp).fillMaxWidth()
+                                            modifier = Modifier
+                                                .padding(4.dp)
+                                                .fillMaxWidth()
                                         ) {
-                                            Text(it.author[0])
-                                        }
-                                        if(it.coverEditionKey!="ERROR"){
-                                            AsyncImage(
-                                                model = "https://covers.openlibrary.org/b/olid/"
-                                                        +it.coverEditionKey+"-M.jpg",
-                                                contentDescription = "Cover of the book",
-                                                modifier = Modifier.height(200.dp),
-                                                placeholder =
-                                                    painterResource(R.drawable.loading_spinner),
-                                                error =
-                                                    painterResource(R.drawable.fallback_error_image)
+                                            Text(
+                                                it.author[0],
+                                                textAlign = TextAlign.Center
                                             )
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceEvenly,
+                                            verticalAlignment = androidx.compose.ui.Alignment
+                                                .CenterVertically
+                                        ) {
+
+                                            if(it.coverEditionKey!="ERROR") {
+                                                AsyncImage(
+                                                    model = "https://covers.openlibrary.org/b/olid/"
+                                                            + it.coverEditionKey + "-M.jpg",
+                                                    contentDescription = "Cover of the book",
+                                                    modifier = Modifier.height(200.dp),
+                                                    placeholder =
+                                                        painterResource(R.drawable
+                                                            .loading_spinner),
+                                                    error =
+                                                        painterResource(R.drawable
+                                                            .fallback_error_image)
+                                                )
+                                            }
+                                            FilledIconButton(
+                                                modifier = Modifier
+                                                    .padding(8.dp).width(110.dp)
+                                                    .height(110.dp),
+                                                onClick = {
+                                                    println("temp")
+                                                } //TODO
+                                            )
+                                            {
+                                                Text(
+                                                    "Add to your\npersonal library",
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            }
+
+
                                         }
                                     }
                                 }
