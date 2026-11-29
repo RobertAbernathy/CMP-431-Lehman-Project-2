@@ -25,55 +25,77 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.cmp431project2.data.NetworkUiState
 import com.example.cmp431project2.data.NetworkClient
-
+import androidx.compose.material3.TextField
+import androidx.compose.material3.Button
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 
 @Composable
 fun BookSearchScreen(viewModel: ItemViewModel){
     val uiState by viewModel.uiState.collectAsState()
-    Card {
-        when (val state = uiState) {
-            is NetworkUiState.Loading -> {
-                CircularProgressIndicator()
+    var textInput by remember { mutableStateOf("") }
+    Column(modifier = Modifier.padding(16.dp)) {
+        TextField(value = textInput, onValueChange = { textInput = it })
+        Button(onClick = {
+            if (textInput.isNotBlank()) {
+                if (textInput != "") {
+                    viewModel.loadSearch(textInput)
+                    textInput = ""
+                }
             }
-            is NetworkUiState.Error -> {
-                Text(text = state.message, color = MaterialTheme.colorScheme.error)
-            }
-            is NetworkUiState.Success -> {
-                if (state.data.docs.isEmpty()) {
-                    Text(
-                        "Nothing came up, sorry.",
-                        textAlign = TextAlign.Center
-                    )
-                } else {
+        }) {
+            Text("Search")
+        }
+        Card {
+            when (val state = uiState) {
+                is NetworkUiState.Loading -> {
+                    CircularProgressIndicator()
+                }
 
-                    LazyColumn(
-                        state = rememberLazyListState(),
-                        modifier = Modifier.height(300.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
-                    )
-                    {
-                        items(
-                            state.data.docs,
-                            key = { it.key }
-                        ) {
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = Color.LightGray,
-                                )
+                is NetworkUiState.Error -> {
+                    Text(text = state.message, color = MaterialTheme.colorScheme.error)
+                }
+
+                is NetworkUiState.Success -> {
+                    if (state.data.docs.isEmpty()) {
+                        Text(
+                            "Nothing came up, sorry.",
+                            textAlign = TextAlign.Center
+                        )
+                    } else {
+
+                        LazyColumn(
+                            state = rememberLazyListState(),
+                            modifier = Modifier.height(300.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                        )
+                        {
+                            items(
+                                state.data.docs,
+                                key = { it.key }
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceAround
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = Color.LightGray,
+                                    )
                                 ) {
-                                    Text(it.title)
-                                    Text(it.author)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceAround
+                                    ) {
+                                        Text(it.title)
+                                        Text(it.author)
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
+                }
             }
         }
     }

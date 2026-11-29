@@ -1,4 +1,5 @@
 package com.example.cmp431project2.data
+//import androidx.room.Query
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -6,7 +7,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Path
-//import retrofit2.http.Query
+import retrofit2.http.Query
 import kotlinx.serialization.json.Json
 val configuredJson = Json {
     ignoreUnknownKeys = true
@@ -15,17 +16,19 @@ val configuredJson = Json {
 
 
 interface ApiService {
-    @GET("https://openlibrary.org/search.json?q={input}")
-    suspend fun getItem(
-        @Path("input") searchInput: String
+    @GET("search.json")
+    suspend fun search(
+        @Query("q") searchInput: String
     ): OuterItem
 }
 
 object NetworkClient {
+    private const val BASE_URL = "https://openlibrary.org/"
     private val converter = configuredJson.asConverterFactory(
         "application/json".toMediaType()
     )
     private val retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL)
         .addConverterFactory(converter)
         .build()
     val apiService: ApiService by lazy {

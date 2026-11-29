@@ -14,11 +14,11 @@ class ItemViewModel : ViewModel() {
     private val _uiState = MutableStateFlow<NetworkUiState>(NetworkUiState.Loading)
     val uiState: StateFlow<NetworkUiState> = _uiState
 
-    fun loadItems(input: String) {
+    fun loadSearch(input: String) {
         viewModelScope.launch {
             _uiState.value = NetworkUiState.Loading
             try {
-                val results = NetworkClient.apiService.getItem(input)
+                val results = NetworkClient.apiService.search(input)
                 _uiState.value = NetworkUiState.Success(results)
             } catch (e: IOException) {
                 _uiState.value = NetworkUiState.Error("Network failure. " +

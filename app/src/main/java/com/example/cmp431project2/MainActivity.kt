@@ -12,19 +12,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.cmp431project2.ui.theme.CMP431Project2Theme
+import androidx.activity.viewModels
+
+import com.example.cmp431project2.presentation.ItemViewModel
+import com.example.cmp431project2.presentation.BookSearchScreen
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: ItemViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             CMP431Project2Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                BookSearchScreen(viewModel)
             }
         }
     }
