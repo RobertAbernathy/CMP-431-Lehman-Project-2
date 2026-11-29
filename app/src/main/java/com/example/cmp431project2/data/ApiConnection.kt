@@ -89,4 +89,5 @@ sealed interface NetworkUiState {
         }
     }
     data class Error(val message: String) : NetworkUiState
+
 }

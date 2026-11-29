@@ -23,12 +23,15 @@ class ItemViewModel (private val repository: BookRepository) : ViewModel() {
     private val _uiState = MutableStateFlow<NetworkUiState>(NetworkUiState.Idle)
     val uiState: StateFlow<NetworkUiState> = _uiState
 
-    private val dataState : StateFlow<List<Book>> = repository.allBooks
+    private val _dataState : StateFlow<List<Book>> = repository.allBooks
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+    val dataState: StateFlow<List<Book>> =_dataState
+
+
 
     fun addBook(inputBook: InnerItem) {
         viewModelScope.launch {
@@ -37,6 +40,7 @@ class ItemViewModel (private val repository: BookRepository) : ViewModel() {
                     key = inputBook.key,
                     title = inputBook.title,
                     author = inputBook.author[0],
+                    coverEditionKey=inputBook.coverEditionKey,
                     finishedReading = false
                 )
             )

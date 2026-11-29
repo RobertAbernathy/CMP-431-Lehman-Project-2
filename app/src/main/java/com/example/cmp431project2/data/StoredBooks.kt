@@ -11,6 +11,7 @@ data class Book(
     val title: String,
     @ColumnInfo(name = "author_name")
     val author: String,
+    val coverEditionKey: String,
     val finishedReading: Boolean = false
 )
 
