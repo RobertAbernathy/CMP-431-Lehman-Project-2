@@ -32,6 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
+import com.example.cmp431project2.R
 
 @Composable
 fun BookSearchScreen(viewModel: ItemViewModel){
@@ -69,7 +73,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
 
                         LazyColumn(
                             state = rememberLazyListState(),
-                            modifier = Modifier.height(300.dp),
+                            modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
                         )
@@ -83,12 +87,39 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                         containerColor = Color.LightGray,
                                     )
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceAround
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth()
+
                                     ) {
-                                        Text(it.title)
-                                        Text(it.author)
+                                        Card(
+                                            colors = CardDefaults.cardColors(
+                                                containerColor = Color.Cyan,
+                                            ),
+                                            modifier = Modifier.padding(4.dp).fillMaxWidth()
+
+                                        ) {
+                                            Text(it.title)
+                                        }
+                                        Card(
+                                            colors = CardDefaults.cardColors(
+                                                containerColor = Color.Cyan,
+                                            ),
+                                            modifier = Modifier.padding(4.dp).fillMaxWidth()
+                                        ) {
+                                            Text(it.author[0])
+                                        }
+                                        if(it.coverEditionKey!="ERROR"){
+                                            AsyncImage(
+                                                model = "https://covers.openlibrary.org/b/olid/"
+                                                        +it.coverEditionKey+"-M.jpg",
+                                                contentDescription = "Cover of the book",
+                                                modifier = Modifier.height(200.dp),
+                                                placeholder =
+                                                    painterResource(R.drawable.loading_spinner),
+                                                error =
+                                                    painterResource(R.drawable.fallback_error_image)
+                                            )
+                                        }
                                     }
                                 }
                             }

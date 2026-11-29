@@ -3,6 +3,8 @@ package com.example.cmp431project2.data
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.http.GET
@@ -36,22 +38,23 @@ object NetworkClient {
     }
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class InnerItem(
     @SerialName("title")
     val title: String,
     @SerialName("author_name")
-    val author: String,
+    @EncodeDefault
+    val author: List<String> = listOf("(Unknown Author)"),
     @SerialName("key")
-    val key: String
+    val key: String,
+    @EncodeDefault
+    @SerialName("cover_edition_key")
+    val coverEditionKey: String="ERROR"
 )
 
 @Serializable
 data class OuterItem(
-    @SerialName("start")
-    val start: Int,
-    @SerialName("num_found")
-    val numFound: Int,
     @SerialName("docs")
     val docs: List<InnerItem>
 )
