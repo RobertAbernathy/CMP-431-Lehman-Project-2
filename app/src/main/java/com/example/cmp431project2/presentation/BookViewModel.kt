@@ -33,6 +33,8 @@ class ItemViewModel (private val repository: BookRepository) : ViewModel() {
 
 
 
+
+
     fun addBook(inputBook: InnerItem) {
         viewModelScope.launch {
             repository.insert(
@@ -42,6 +44,26 @@ class ItemViewModel (private val repository: BookRepository) : ViewModel() {
                     author = inputBook.author[0],
                     coverEditionKey=inputBook.coverEditionKey,
                     finishedReading = false
+                )
+            )
+        }
+    }
+
+    fun removeBook(inputBook: Book){
+        viewModelScope.launch {
+            repository.delete(inputBook)
+        }
+    }
+
+    fun flipReadBook(inputBook: Book){
+        viewModelScope.launch {
+            repository.update(
+                Book(
+                    key = inputBook.key,
+                    title = inputBook.title,
+                    author = inputBook.author,
+                    coverEditionKey=inputBook.coverEditionKey,
+                    finishedReading = !inputBook.finishedReading
                 )
             )
         }

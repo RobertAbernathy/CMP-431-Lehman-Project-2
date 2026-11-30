@@ -32,10 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
@@ -43,8 +43,10 @@ import com.example.cmp431project2.R
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -301,6 +303,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                         items = dataState,
                         key = { it.key }
                     ) {
+                        item ->
 
                         Card(
                             colors = CardDefaults.cardColors(
@@ -321,7 +324,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
 
                                 ) {
                                     Text(
-                                        it.title,
+                                        item.title,
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -334,7 +337,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                         .fillMaxWidth()
                                 ) {
                                     Text(
-                                        it.author,
+                                        item.author,
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -345,10 +348,10 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                         .CenterVertically
                                 ) {
 
-                                    if (it.coverEditionKey != "ERROR") {
+                                    if (item.coverEditionKey != "ERROR") {
                                         AsyncImage(
                                             model = "https://covers.openlibrary.org/b/olid/"
-                                                    + it.coverEditionKey + "-M.jpg",
+                                                    + item.coverEditionKey + "-M.jpg",
                                             contentDescription = "Cover of the book",
                                             modifier = Modifier.height(200.dp),
                                             placeholder =
@@ -362,6 +365,53 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                                                         .fallback_error_image
                                                 )
                                         )
+                                    }
+
+                                    Column(
+                                        modifier = Modifier.fillMaxHeight(),
+                                        verticalArrangement = Arrangement.SpaceEvenly,
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        if(item.finishedReading){
+                                            Text("Finished Reading",
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier.width(150.dp)
+                                            )
+                                        }
+                                        else{
+                                            Text("Still Reading",
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier.width(150.dp)
+                                            )
+                                        }
+
+                                        Switch(
+                                            checked = item.finishedReading,
+                                            onCheckedChange = {
+                                                viewModel.flipReadBook(item)
+                                            }
+                                        )
+
+
+                                        FilledIconButton(
+                                            modifier = Modifier
+                                                .padding(8.dp).width(110.dp)
+                                                .height(110.dp),
+                                            onClick = {
+                                                viewModel.removeBook(item)
+                                            }
+                                        )
+                                        {
+                                            Text(
+                                                "Remove from Library",
+                                                textAlign = TextAlign.Center
+                                            )
+                                        }
+
+
+
+
+
                                     }
 
 
