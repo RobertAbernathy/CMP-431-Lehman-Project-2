@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.cmp431project2.data.NetworkUiState
-import com.example.cmp431project2.data.NetworkClient
 import androidx.compose.material3.TextField
 import androidx.compose.material3.Button
 import androidx.compose.runtime.mutableStateOf
@@ -35,8 +33,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import com.example.cmp431project2.R
@@ -48,6 +44,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.Image
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +54,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
     var textInput by remember { mutableStateOf("") }
     var isMainScreen by rememberSaveable { mutableStateOf(true) }
 
+    // Search Screen
     if(isMainScreen) {
         Scaffold(
             topBar = {
@@ -97,9 +95,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
                 }) {
                     Text("Search")
                 }
-                Card(
-
-                ) {
+                Card{
                     when (val state = uiState) {
                         is NetworkUiState.Idle -> {
                             Text(
@@ -248,7 +244,7 @@ fun BookSearchScreen(viewModel: ItemViewModel){
         }
     }
 
-
+    // Library Screen
     else {
         Scaffold(
             topBar = {
@@ -395,22 +391,19 @@ fun BookSearchScreen(viewModel: ItemViewModel){
 
                                         FilledIconButton(
                                             modifier = Modifier
-                                                .padding(8.dp).width(110.dp)
-                                                .height(110.dp),
+                                                .padding(8.dp).width(30.dp)
+                                                .height(30.dp),
                                             onClick = {
                                                 viewModel.removeBook(item)
                                             }
                                         )
                                         {
-                                            Text(
-                                                "Remove from Library",
-                                                textAlign = TextAlign.Center
+                                            Image(
+                                                painter = painterResource(id =
+                                                    R.drawable.trash_icon),
+                                                contentDescription = "Delete button"
                                             )
                                         }
-
-
-
-
 
                                     }
 

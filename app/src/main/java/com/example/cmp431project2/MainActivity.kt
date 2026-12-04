@@ -4,16 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.cmp431project2.ui.theme.CMP431Project2Theme
 import androidx.activity.viewModels
-import androidx.lifecycle.viewmodel.MutableCreationExtras
 import com.example.cmp431project2.domain.BookRepositoryImpl
 
 import com.example.cmp431project2.presentation.ItemViewModel

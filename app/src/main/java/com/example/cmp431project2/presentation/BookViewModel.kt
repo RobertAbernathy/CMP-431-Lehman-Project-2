@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 
 class ItemViewModel (private val repository: BookRepository) : ViewModel() {
@@ -75,7 +74,7 @@ class ItemViewModel (private val repository: BookRepository) : ViewModel() {
             try {
                 val results = NetworkClient.apiService.search(input)
                 _uiState.value = NetworkUiState.Success(results)
-            } catch (e: IOException) {
+            } catch (_: IOException) {
                 _uiState.value = NetworkUiState.Error("Network failure. " +
                         "Check internet connection.")
             } catch (e: Exception) {

@@ -11,7 +11,6 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.http.GET
-import retrofit2.http.Path
 import retrofit2.http.Query
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.StateFlow
@@ -71,7 +70,7 @@ sealed interface NetworkUiState {
     object Idle : NetworkUiState
     object Loading : NetworkUiState
     data class Success(val data: OuterItem) : NetworkUiState{
-        val _holdDocs= MutableStateFlow<List<InnerItem>>(data.docs)
+        private val _holdDocs= MutableStateFlow(data.docs)
         val holdDocs : StateFlow<List<InnerItem>> = _holdDocs.asStateFlow()
         fun setAdded(inKey:String){
             _holdDocs.update {
